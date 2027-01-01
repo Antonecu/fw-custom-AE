@@ -1,6 +1,5 @@
 include $(BOARD_DIR)/firmware/firmware.mk
 
-
 BOARDINC += $(BOARD_DIR)/generated/controllers/generated
 
 # defines SHORT_BOARD_NAME
@@ -9,13 +8,53 @@ include $(BOARD_DIR)/meta-info.env
 # this would save some flash while being unable to update WBO controller firmware
 DDEFS += -DEFI_WIDEBAND_FIRMWARE_UPDATE=FALSE
 
+//DDEFS += -DEFI_MAIN_RELAY_CONTROL=FALSE
+
+# MCU defines
+DDEFS += -DSTM32F407xx
+
+# reduce memory usage monitoring
+DDEFS += -DRAM_UNUSED_SIZE=100
+
+DDEFS += -DSTM32_ADC_USE_ADC3=TRUE
+# todo: make knock pin software-selectable?
+DDEFS += -DEFI_SOFTWARE_KNOCK=TRUE -DSTM32_ADC_USE_ADC3=TRUE
+DDEFS += -DKNOCK_SPECTROGRAM=FALSE
+
 # assign critical LED to a non-existent pin if you do not have it on your board
 # good old PD14 is still the default value
-# DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::I15
+DDEFS += -DLED_CRITICAL_ERROR_BRAIN_PIN=Gpio::I15
 
-# EGT chip
-#un-comment to enable
-#DDEFS += -DEFI_MAX_31855=TRUE
+DDEFS += -DHAL_USE_I2C=TRUE
+DDEFS += -DSTM32_I2C_USE_I2C1=FALSE
+DDEFS += -DSTM32_I2C_USE_I2C2=TRUE
+DDEFS += -DSTM32_I2C_USE_I2C3=FALSE
 
-#see main repo for details on this any many other optional subsystems. We have too many, one has to choose what fits into his choice of stm32
-#DDEFS += -DEFI_ONBOARD_MEMS=TRUE
+DDEFS += -DSTM32_SPI_USE_SPI1=FALSE
+DDEFS += -DSTM32_SPI_USE_SPI2=TRUE
+DDEFS += -DSTM32_SPI_USE_SPI3=TRUE
+
+# --- SERIAL PRIMARY ---
+//DDEFS += -DSTM32_SERIAL_USE_USART1=TRUE
+//DDEFS += -DSTM32_SERIAL_USART1_PRIORITY=6
+//DDEFS += -DTS_PRIMARY_UxART_PORT=SD1
+//DDEFS += -DEFI_TS_PRIMARY_IS_SERIAL=TRUE
+//DDEFS += -DTS_PRIMARY_BAUDRATE=115200
+//DDEFS += -DEFI_CONSOLE_TX_BRAIN_PIN=Gpio::A10
+//DDEFS += -DEFI_CONSOLE_RX_BRAIN_PIN=Gpio::A9
+# --- SERIAL SECONDARY ---
+//DDEFS += -DSTM32_SERIAL_USE_USART2=TRUE
+//DDEFS += -DSTM32_SERIAL_USART2_PRIORITY=6
+//DDEFS += -DTS_SECONDARY_UxART_PORT=SD2
+//DDEFS += -DEFI_TS_SECONDARY_IS_SERIAL=TRUE
+
+# --- UART ---
+DDEFS += -DSTM32_UART_USE_USART1=TRUE -DTS_SECONDARY_UxART_PORT=UARTD1
+DDEFS += -DSTM32_UART_USE_USART2=TRUE -DTS_PRIMARY_UxART_PORT=UARTD2
+DDEFS += -DEFI_CONSOLE_TX_BRAIN_PIN=Gpio::D5 -DEFI_CONSOLE_RX_BRAIN_PIN=Gpio::D6
+
+# we do not have much Lua RAM, let's drop some fancy functions
+DDEFS += -DWITH_LUA_CONSUMPTION=FALSE
+DDEFS += -DWITH_LUA_PID=FALSE
+DDEFS += -DWITH_LUA_STOP_ENGINE=FALSE
+
